@@ -1,0 +1,169 @@
+{
+  "meta": {
+    "nlp_total_jobs": 4657,
+    "llm_total_jobs": 4628,
+    "spearman_shared": 0.845
+  },
+  "technologies": [
+    {
+      "technology": "sql",
+      "nlp_count": 2044,
+      "llm_count": 1777,
+      "nlp_pct": 43.9,
+      "llm_pct": 38.4,
+      "pct_diff": 5.5
+    },
+    {
+      "technology": "excel",
+      "nlp_count": 1485,
+      "llm_count": 1120,
+      "nlp_pct": 31.9,
+      "llm_pct": 24.2,
+      "pct_diff": 7.7
+    },
+    {
+      "technology": "python",
+      "nlp_count": 925,
+      "llm_count": 887,
+      "nlp_pct": 19.9,
+      "llm_pct": 19.2,
+      "pct_diff": 0.7
+    },
+    {
+      "technology": "power bi",
+      "nlp_count": 851,
+      "llm_count": 778,
+      "nlp_pct": 18.3,
+      "llm_pct": 16.8,
+      "pct_diff": 1.5
+    },
+    {
+      "technology": "jira",
+      "nlp_count": 559,
+      "llm_count": 452,
+      "nlp_pct": 12.0,
+      "llm_pct": 9.8,
+      "pct_diff": 2.2
+    },
+    {
+      "technology": "bpmn",
+      "nlp_count": 525,
+      "llm_count": 442,
+      "nlp_pct": 11.3,
+      "llm_pct": 9.6,
+      "pct_diff": 1.7
+    },
+    {
+      "technology": "uml",
+      "nlp_count": 470,
+      "llm_count": 400,
+      "nlp_pct": 10.1,
+      "llm_pct": 8.6,
+      "pct_diff": 1.5
+    },
+    {
+      "technology": "confluence",
+      "nlp_count": 417,
+      "llm_count": 342,
+      "nlp_pct": 9.0,
+      "llm_pct": 7.4,
+      "pct_diff": 1.6
+    },
+    {
+      "technology": "ms office",
+      "nlp_count": 469,
+      "llm_count": 307,
+      "nlp_pct": 10.1,
+      "llm_pct": 6.6,
+      "pct_diff": 3.5
+    },
+    {
+      "technology": "git",
+      "nlp_count": 333,
+      "llm_count": 210,
+      "nlp_pct": 7.2,
+      "llm_pct": 4.5,
+      "pct_diff": 2.7
+    },
+    {
+      "technology": "gcp",
+      "nlp_count": 269,
+      "llm_count": 182,
+      "nlp_pct": 5.8,
+      "llm_pct": 3.9,
+      "pct_diff": 1.9
+    },
+    {
+      "technology": "sap",
+      "nlp_count": 290,
+      "llm_count": 180,
+      "nlp_pct": 6.2,
+      "llm_pct": 3.9,
+      "pct_diff": 2.3
+    },
+    {
+      "technology": "azure",
+      "nlp_count": 417,
+      "llm_count": 174,
+      "nlp_pct": 9.0,
+      "llm_pct": 3.8,
+      "pct_diff": 5.2
+    },
+    {
+      "technology": "aws",
+      "nlp_count": 245,
+      "llm_count": 168,
+      "nlp_pct": 5.3,
+      "llm_pct": 3.6,
+      "pct_diff": 1.7
+    },
+    {
+      "technology": "java",
+      "nlp_count": 169,
+      "llm_count": 165,
+      "nlp_pct": 3.6,
+      "llm_pct": 3.6,
+      "pct_diff": 0.0
+    },
+    {
+      "technology": "power query",
+      "nlp_count": 56,
+      "llm_count": 158,
+      "nlp_pct": 1.2,
+      "llm_pct": 3.4,
+      "pct_diff": -2.2
+    },
+    {
+      "technology": "oracle",
+      "nlp_count": 289,
+      "llm_count": 153,
+      "nlp_pct": 6.2,
+      "llm_pct": 3.3,
+      "pct_diff": 2.9
+    },
+    {
+      "technology": "tableau",
+      "nlp_count": 217,
+      "llm_count": 149,
+      "nlp_pct": 4.7,
+      "llm_pct": 3.2,
+      "pct_diff": 1.5
+    },
+    {
+      "technology": "enterprise architect",
+      "nlp_count": 215,
+      "llm_count": 138,
+      "nlp_pct": 4.6,
+      "llm_pct": 3.0,
+      "pct_diff": 1.6
+    },
+    {
+      "technology": "databricks",
+      "nlp_count": 249,
+      "llm_count": 138,
+      "nlp_pct": 5.3,
+      "llm_pct": 3.0,
+      "pct_diff": 2.3
+    }
+  ]
+}
