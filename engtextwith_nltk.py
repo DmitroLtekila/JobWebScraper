@@ -16,6 +16,8 @@ from langdetect import detect
 from langdetect import DetectorFactory, LangDetectException
 from sklearn.feature_extraction.text import CountVectorizer
 import pandas as pd
+import re
+import json
 
 # nltk.download('stopwords')
 # nltk.download('averaged_perceptron_tagger')
@@ -53,13 +55,24 @@ async def get_technologies_from_db(pool) -> list[str]:
                 FROM job_data
                 """)
                 async for row in acur:
-                    expected_technologies, requirements = row
-                    tech_text = " ".join(expected_technologies or [])
-                    final_data.append(f"{tech_text}".strip())
+                    (expected_technologies, ) = row
+                    # tech_text = " ".join(expected_technologies or [])
+                    final_data.append(f"{expected_technologies}".strip())
             return final_data
-
-# def list_to_lower(jobs_list: str) -> str:   
-#     return "".join([x.lower() for x in jobs_list])    
+async def get_vocabulary(pool, min_occurrences: int = 5) -> list[str]:
+    async with pool.connection() as conn:
+        async with conn.cursor() as acur:
+            await acur.execute(
+                """
+                SELECT LOWER(TRIM(tag)) AS clean_tag
+                FROM job_data, unnest(expected_technologies) AS tag
+                WHERE tag IS NOT NULL AND TRIM(tag) <> ''
+                GROUP BY clean_tag
+                HAVING COUNT(*) >= %s
+                """,
+                (min_occurrences,),
+            )
+            return [tag async for (tag,) in acur]   
                     
 def clean_english(text: str) -> str:       
     tokens = word_tokenize(text.lower())
@@ -93,40 +106,73 @@ def determine_language(text: str):
     else:
         # other_count += 1
         return ""
+    
+ALIASES = {
+    "ms excel": "excel",
+    "microsoft excel": "excel",
+    "microsoft power bi": "power bi",
+    "microsoft azure": "azure",
+    "google cloud platform": "gcp",
+    "apache airflow": "airflow",
+    "rest api": "rest",
+}
+
+ALIAS_PATTERNS = [
+    (re.compile(rf"\b{re.escape(alias)}\b"), canonical)
+    for alias, canonical in ALIASES.items()
+]
+
+def apply_aliases(text: str) -> str:
+    for pattern, canonical in ALIAS_PATTERNS:
+        text = pattern.sub(canonical, text)
+    return text
 
 async def main():
+    async with psycopg_pool.AsyncConnectionPool(connect, max_size=15) as pool: #fix this line
+        raw_jobs = await get_text_from_db(pool)
+        raw_vocabulary = await get_vocabulary(pool, 5)    
+    vocabulary = sorted({ALIASES.get(tag, tag) for tag in raw_vocabulary})
     vectoriser = CountVectorizer(
             ngram_range=(1,3),
             binary=True,
             min_df=10,
-            token_pattern=r"(?u)\b\w+\b"
+            token_pattern=r"(?u)\b\w+\b",
+            vocabulary=vocabulary,
         )
-    async with psycopg_pool.AsyncConnectionPool(connect, max_size=15) as pool: #fix this line
-        raw_jobs = await get_text_from_db(pool)
+    # technologies = await get_technologies_from_db(pool)
     # print(clean_polish(raw_jobs[0]))
-    clean_jobs = [(determine_language(job)) for job in raw_jobs]
+    clean_jobs = [apply_aliases(determine_language(job)) for job in raw_jobs]
     # print("None count:", sum(job is None for job in clean_jobs))
     X = vectoriser.fit_transform(clean_jobs)
-    # print(X.shape)
-    # print(raw_jobs)
-    # print(clean_jobs)
+    # X = vectoriser.fit_transform(technologies)
     words = vectoriser.get_feature_names_out()
     df_matrix = pd.DataFrame.sparse.from_spmatrix(X, columns=words) # understand
     df_counts = df_matrix.sum(axis=0).sort_values(ascending=False)
     
+    df_counts = df_counts.sparse.to_dense()
+    zero_terms = df_counts[df_counts == 0].index
+
+    for term in zero_terms:
+        pattern = re.compile(rf"(?<!\w){re.escape(term)}(?!\w)", re.IGNORECASE)
+        df_counts[term] = sum(bool(pattern.search(job)) for job in raw_jobs)
+
+    df_counts = df_counts.sort_values(ascending=False)
     # I used X.toarray() and got hit with an error - numpy._core._exceptions._ArrayMemoryError: Unable to allocate 8.09 GiB for an array with shape (4657, 233072) and data type int64
-    
-    print(df_counts.head(25))
+    # print(df_counts[df_counts == 0].index.tolist()[:30])
+    df_counts.to_json(
+    "all_top_technologies_with_nltk.json",
+    indent=4,
+    force_ascii=False,
+    )
+    # print(df_counts.head(25))
 
 if __name__=="__main__":
     asyncio.run(main())
     
-    print("Polish langs: ", polish_count)
-    print("English langs: ", english_count)
-    print("Undefined langs:", other_count)
+    # print("Polish langs: ", polish_count)
+    # print("English langs: ", english_count)
+    # print("Undefined langs:", other_count)
     # print(words_count("hello my name is Dima Dima and I am a computa programmer"))
-    
-    
     
     #-------------------------Leaving this for later#-------------------------
     # tags = pos_tag(tokens)
