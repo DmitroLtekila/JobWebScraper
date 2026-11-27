@@ -27,26 +27,46 @@ load_dotenv()
 
 api_key = os.getenv("API_KEY")
 
+ALIASES = {
+    "ms excel": "excel",
+    "microsoft excel": "excel",
+    "microsoft power bi": "power bi",
+    "microsoft azure": "azure",
+    "google cloud platform": "gcp",
+    "apache airflow": "airflow",
+    "rest api": "rest",
+}
+
+ALIAS_PATTERNS = [
+    (re.compile(rf"\b{re.escape(alias)}\b"), canonical)
+    for alias, canonical in ALIASES.items()
+]
+
+def apply_aliases(text: str) -> str:
+    for pattern, canonical in ALIAS_PATTERNS:
+        text = pattern.sub(canonical, text)
+    return text
+
 class Technologies(BaseModel):
     technology: str = Field(..., description="find similar names for technologies, e.g. Power Bi, Microsoft Power BI, MS Excel, Microsoft Excel, PL/SQL, SQL etc., and for similar names return the short one, so Just Excel, Power Bi, SQL.")
     count: int = Field(..., description="count of technologies. It stays the same")
 class TechnologiesList(BaseModel):
     technologies: list[Technologies] = Field(..., description="list of technologies with counts")
 
-async def list_of_unique_technologies(pool):
+async def list_of_unique_technologies(pool) -> list[dict[str, int]]:
     result = []
     async with pool.connection() as conn:
             async with conn.cursor() as acur:
                 await acur.execute("""
-                SELECT DISTINCT techno ->> 'technology' AS technology_name, COUNT(*)
+                SELECT LOWER(techno ->> 'technology') AS technology_name, COUNT(*)
                 FROM analysed_data,
                 LATERAL jsonb_array_elements(extracted_data -> 'technologies_with_years') AS techno
                 GROUP BY technology_name
+                HAVING COUNT(*) >= 5
                 ORDER BY COUNT(*) DESC
-                LIMIT 50
                 """)
                 async for row in acur:
-                    result += [{"technology": row[0], "count": row[1]}]
+                    result += [{"technology": apply_aliases(row[0]), "count": row[1]}]
             
     return result
                     
@@ -81,7 +101,7 @@ async def add_to_df():
         
         data = await get_responce_from_AI(data_text, TechnologiesList)
         
-        final_result = [item.model_dump() for item in data.technologies]
+        final_result = await list_of_unique_technologies(pool)
 
     ditc = {}
     for item in final_result:
@@ -90,7 +110,7 @@ async def add_to_df():
         else:
             ditc[item['technology']] += item['count']
     res = OrderedDict(sorted(ditc.items(), key=lambda item: item[1]))
-    with open("top_technologies.json", "w") as f:
+    with open("all_top_technologies.json", "w") as f:
         json.dump(res, f, indent=4)
 
 
@@ -117,5 +137,5 @@ async def get_domain_data():
 
 
 if __name__=="__main__":
-    # asyncio.run(add_to_df())
-    asyncio.run(get_domain_data())
+    asyncio.run(add_to_df())
+    # asyncio.run(get_domain_data())
