@@ -6,7 +6,7 @@ In this project, I built a data analysis pipeline using two different approaches
 ## Interactive dashboard
 I built a static webpage where I compared two approaches and analysed where they disagreed. Click on image below to visit a full page hosted on GitHub Pages:
 
-[![NLP vs LLM Comparison Dashboard](docs/assets/techchart.jpg)](https://dmitroltekila.github.io/JobWebScraper/)
+[![NLP vs LLM Comparison Dashboard](docs/assets/techchart.jpg)](https://dmitroltekila.github.io/NLP-vs-LLM-Job-Market-Analysis-Pipeline/)
 
 ---
 
