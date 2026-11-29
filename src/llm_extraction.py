@@ -1,37 +1,18 @@
-from multiprocessing import pool
-import os
-import random
-import re
 import asyncio
-import pandas as pd
-import psycopg
-import psycopg_pool
-from playwright.async_api import async_playwright
-from bs4 import BeautifulSoup
-import httpx
-import curl_cffi
-from curl_cffi import AsyncSession
-from curl_cffi.requests.exceptions import HTTPError
-from openai import OpenAI
-from pydantic import BaseModel, Field
-import instructor
+from enum import Enum
 import json
 import os
-from enum import Enum
+import random
+
 from dotenv import load_dotenv
-import time
+import instructor
+import psycopg_pool
+from pydantic import BaseModel, Field
+
 load_dotenv()
 
-api_key = os.getenv("API_KEY")
-
-from enum import Enum
-
-# Four dimensions for analysis
-# company_domain
-# company_subdomain
-# job_function
-# data_focus
-
+API_KEY = os.getenv("API_KEY")
+DATABASE_URL = os.environ["DATABASE_URL"]
 
 class CompanyDomain(str, Enum):
     TECHNOLOGY_SOFTWARE = "technology_software"
@@ -223,7 +204,7 @@ class JobData(BaseModel):
     dataFocus : DataFocus = Field(..., description="main function of the job")
     technologies_with_years: list[Technologies] = Field(description="List of technologies/programming languages required for this job, where this year is just requirement of years of expirience to apply to this work. So param for years should be the same for all technologies. Don't extract soft skills to this list")
 
-client = instructor.from_provider("openai/gpt-4o-mini", api_key=api_key, async_client=True)
+client = instructor.from_provider("openai/gpt-4o-mini", api_key=API_KEY, async_client=True)
 
 async def get_responce_from_AI(data: str):    
     return await client.create(
@@ -279,7 +260,6 @@ async def ai_task(queue: asyncio.Queue, pool):
                         DO UPDATE SET extracted_data = EXCLUDED.extracted_data;
                         """,
                         {                   
-                            # 'extracted_data': f"{structured_data.soft_business_skills} \n {structured_data.technologies_with_years}"
                             'id' : id,
                             'extracted_data' : json.dumps(diction),
                             

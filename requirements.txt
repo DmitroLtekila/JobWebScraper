@@ -1,0 +1,14 @@
+beautifulsoup4
+curl-cffi
+instructor
+langdetect
+nltk
+openai
+pandas
+playwright
+psycopg[binary,pool]
+pydantic
+python-dotenv
+scikit-learn
+scipy
+spacy

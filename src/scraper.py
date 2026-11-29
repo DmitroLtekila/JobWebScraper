@@ -1,29 +1,21 @@
-from multiprocessing import pool
+import asyncio
 import os
 import random
 import re
-import asyncio
-import pandas as pd
-import psycopg
-import psycopg_pool
-from playwright.async_api import async_playwright
+
 from bs4 import BeautifulSoup
-import httpx
-import curl_cffi
 from curl_cffi import AsyncSession
 from curl_cffi.requests.exceptions import HTTPError
-from openai import OpenAI
-from pydantic import BaseModel, Field
-import instructor
-import json
-import os
 from dotenv import load_dotenv
-load_dotenv()
+import pandas as pd
+from playwright.async_api import async_playwright
+import psycopg_pool
 
 import llm_extraction as AWAI
 
-api_key = os.getenv("API_KEY")
-connect = "dbname=jobdata user=postgres password=1234 host=localhost port=5432"
+load_dotenv()
+
+connect = os.environ["DATABASE_URL"]
 
 async def scraping_urls():
     async with async_playwright() as p:
@@ -45,25 +37,19 @@ async def scraping_urls():
             await reklama.click()
         await page.locator("[data-test=\"input-kw\"] [data-test=\"input-field\"]").click()
         await page.locator("[data-test=\"input-kw\"] [data-test=\"input-field\"]").fill("Data analyst")
-        await page.locator("[data-test=\"input-kw\"] [data-test=\"input-field\"]").press("Enter")
-        # page.locator("iframe[src=\"https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/f/ov2/av0/rch/h0z7a/0x4AAAAAAADnPIDROrmt1Wwj/light/fbE/new/normal?lang=auto\"]").content_frame.locator("body").click()
-        
+        await page.locator("[data-test=\"input-kw\"] [data-test=\"input-field\"]").press("Enter")        
         parsed = []
         url_set = set()
         page_number = 1
         
         while True:
-            # this worked, but on website there are 3 buttons, so playwright wrote in console code for them
-            # next_button = page.get_by_role("button", name="Następna")
             next_button = page.locator('[data-test="top-pagination-next-button"]')
             
             await page.wait_for_load_state("networkidle")
             print("Processing page:", page_number)
             soup = BeautifulSoup(await page.content(), features="html.parser")
             
-            for url in soup.find_all(attrs={"data-test": "link-offer"}):
-                # find() returns None if not found, so we check before accessing attributes
-                
+            for url in soup.find_all(attrs={"data-test": "link-offer"}):              
                 text_of_url = url.get("href") if url else "None"
                 if text_of_url != "None" and text_of_url not in url_set:
                     url_set.add(text_of_url)
@@ -149,16 +135,6 @@ async def scrap_one_page(url, session):
         for requ in requirements:
             requirements_list.append(requ.get_text(strip=True))
     
-    # await page.close()           
-    # for el in benefits_list:
-    #     print(el)
-    # for el in expected_technologies_list:
-    #     print(el)
-    # for el in responsibilities_list:
-    #     print(el)
-    # for el in requirements_list:
-    #     print(el)      
-    # await write_to_db(url, benefits_list, expected_technologies_list, responsibilities_list, requirements_list)
     return {
         "benefits": benefits_list,
         "expected_technologies": expected_technologies_list,
@@ -251,11 +227,8 @@ async def main():
 
 
 if __name__=="__main__":
-    # asyncio.run(get_responce_from_AI())
-    # asyncio.run(write_to_db())
-    # asyncio.run(scraping_urls())
-    # asyncio.run(scrap_one_page())
-    # asyncio.run(main())
-    print("Hello")
+    asyncio.run(write_to_db())
+    asyncio.run(scraping_urls())
+    asyncio.run(main())
     
 

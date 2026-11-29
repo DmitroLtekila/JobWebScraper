@@ -1,25 +1,11 @@
-from multiprocessing import pool
-import os
-import random
 import re
 import asyncio
-import pandas as pd
-import psycopg
 import psycopg_pool
-from playwright.async_api import async_playwright
-from bs4 import BeautifulSoup
-import httpx
-import curl_cffi
-from curl_cffi import AsyncSession
-from curl_cffi.requests.exceptions import HTTPError
-from openai import OpenAI
 from pydantic import BaseModel, Field
 import instructor
 import json
 import os
-from enum import Enum
 from dotenv import load_dotenv
-import time
 from collections import OrderedDict
 
 
@@ -80,7 +66,6 @@ async def get_responce_from_AI(data: str, response_model):
                 "role": "system", 
                 "content": (
                     "You are a precise data engineering engine extracting and grouping data."
-                    # "Filter out generic job roles or non-technical terms (e.g., 'data analysis', 'business analysis')."
                     "Return only specific software, languages, or technical frameworks."
                 )
             },
@@ -113,7 +98,6 @@ async def add_to_df():
     with open("all_top_technologies.json", "w") as f:
         json.dump(res, f, indent=4)
 
-
 async def get_domain(pool):
     result = []
     async with pool.connection() as conn:
@@ -138,4 +122,3 @@ async def get_domain_data():
 
 if __name__=="__main__":
     asyncio.run(add_to_df())
-    # asyncio.run(get_domain_data())
