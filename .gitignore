@@ -1,13 +1,9 @@
 user_data/
 .chromium/
-
-url.csv
-test.csv
+.pytest_cache/
+*.csv
 .env
-
-__pycache__/
+pycache/
 *.pyc
-
-node_modules/
 venv/
 .venv/

@@ -20,7 +20,7 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
-import analysis_with_AI as AWAI
+import llm_extraction as AWAI
 
 api_key = os.getenv("API_KEY")
 connect = "dbname=jobdata user=postgres password=1234 host=localhost port=5432"
